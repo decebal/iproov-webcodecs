@@ -18,10 +18,6 @@ export default defineConfig({
     screenshot: "only-on-failure",
     video: "retain-on-failure",
 
-    // Fixed timezone for consistent date/time behavior
-    timezoneId: "UTC",
-    locale: "en-US",
-
     // Grant camera permissions for tests
     permissions: ["camera"],
 

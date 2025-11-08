@@ -75,8 +75,7 @@ export function IProovCamera() {
           )}
 
           <BlurFade delay={0.4}>
-            <MagicCard className="bg-gray-800 p-6 mb-6 relative">
-              <BorderBeam size={250} duration={12} delay={0} />
+            <div className="bg-gray-800 p-6 mb-6 rounded-xl border border-gray-700">
             <div className="mb-4">
               <div className="flex justify-between items-center mb-2">
                 <span className="text-white font-semibold">Status:</span>
@@ -156,7 +155,7 @@ export function IProovCamera() {
                 </RainbowButton>
               )}
             </div>
-            </MagicCard>
+            </div>
           </BlurFade>
 
           {videoUrl && (

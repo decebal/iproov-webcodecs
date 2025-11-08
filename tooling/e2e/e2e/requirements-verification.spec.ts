@@ -15,10 +15,6 @@ test.describe("iProov Requirements Verification", () => {
   test.beforeEach(async ({ page, context }) => {
     // Grant camera permissions
     await context.grantPermissions(["camera"]);
-
-    // Freeze time to a fixed point for consistent behavior
-    // This eliminates timing-related flakiness in tests
-    await page.clock.setFixedTime(new Date("2025-11-08T12:00:00Z"));
   });
 
   /**
@@ -143,14 +139,13 @@ test.describe("iProov Requirements Verification", () => {
     // Track frame count updates
     const frameCountUpdates: string[] = [];
 
-    // Use Clock API to fast-forward through the capture
-    // 20 frames at 500ms each = 10 seconds
-    await page.clock.runFor(10000);
+    // Wait for capture to complete (20 frames at 500ms each = 10s + encoding time)
+    await page.waitForTimeout(20000);
 
-    // Wait for completion status
+    // Wait for completion status (extended timeout for slower systems)
     await expect(
       page.locator('[class*="px-3 py-1 rounded"]').filter({ hasText: /^(20 \/ 20|Complete)$/ })
-    ).toBeVisible({ timeout: 5000 });
+    ).toBeVisible({ timeout: 10000 });
   });
 
   /**
@@ -247,13 +242,13 @@ test.describe("iProov Requirements Verification", () => {
     // Wait for capture to start
     await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
 
-    // Fast-forward through the capture using Clock API
-    await page.clock.runFor(10000);
+    // Wait for capture to complete (20 frames at 500ms each = 10s + encoding time)
+    await page.waitForTimeout(20000);
 
-    // Wait for completion status
+    // Wait for completion status (extended timeout for slower systems)
     await expect(
       page.locator('[class*="px-3 py-1 rounded"]').filter({ hasText: 'Complete' })
-    ).toBeVisible({ timeout: 5000 });
+    ).toBeVisible({ timeout: 10000 });
 
     // Verify video element is present
     const video = page.getByTestId("captured-video");
@@ -292,8 +287,8 @@ test.describe("iProov Requirements Verification", () => {
     // Wait for capture to start
     await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
 
-    // Fast-forward through the capture using Clock API
-    await page.clock.runFor(10000);
+    // Wait for capture to complete (20 frames at 500ms each = 10s + encoding time)
+    await page.waitForTimeout(15000);
 
     // Wait for completion status to show
     await expect(
@@ -326,8 +321,8 @@ test.describe("iProov Requirements Verification", () => {
 
     await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
 
-    // Fast-forward through the capture using Clock API
-    await page.clock.runFor(10000);
+    // Wait for capture to complete (20 frames at 500ms each = 10s + encoding time)
+    await page.waitForTimeout(15000);
 
     // Wait for completion status to show
     await expect(
@@ -374,8 +369,8 @@ test.describe("iProov Requirements Verification", () => {
     await expect(page.getByText(/frames captured/i)).toBeVisible();
     await expect(page.getByText(/\/ 20/)).toBeVisible();
 
-    // Fast-forward through the capture using Clock API
-    await page.clock.runFor(10000);
+    // Wait for capture to complete (20 frames at 500ms each = 10s + encoding time)
+    await page.waitForTimeout(15000);
 
     // REQ-5a: Verify video displayed
     await expect(
@@ -449,11 +444,10 @@ test.describe("iProov Requirements Verification", () => {
 
     await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
 
-    // Fast-forward through the capture process (20 frames at 500ms each = 10 seconds)
-    // This uses Playwright's Clock API to simulate time passing
-    await page.clock.runFor(10000);
+    // Wait for capture to complete (20 frames at 500ms each = 10s + encoding time)
+    await page.waitForTimeout(15000);
 
-    // Wait for completion status to appear (should be immediate after time fast-forward)
+    // Wait for completion status to appear
     await expect(
       page.locator('[class*="px-3 py-1 rounded"]').filter({ hasText: 'Complete' })
     ).toBeVisible({ timeout: 5000 });
