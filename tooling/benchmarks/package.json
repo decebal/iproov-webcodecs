@@ -1,0 +1,22 @@
+{
+  "name": "@iproov/benchmarks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Performance benchmarks for iProov capture system",
+  "scripts": {
+    "bench": "bun benchmarks/all.bench.ts",
+    "bench:encoder": "bun benchmarks/encoder.bench.ts",
+    "bench:flash": "bun benchmarks/flash-pattern.bench.ts",
+    "bench:camera": "bun benchmarks/camera.bench.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@iproov/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@iproov/typescript-config": "workspace:*",
+    "@types/bun": "^1.1.0",
+    "mitata": "^0.1.11",
+    "typescript": "^5.5.0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "extends": "./tooling/typescript/base.json",
+  "files": [],
+  "references": [
+    { "path": "./apps/web" },
+    { "path": "./packages/shared" },
+    { "path": "./packages/ui" },
+    { "path": "./tooling/e2e" },
+    { "path": "./tooling/benchmarks" }
+  ]
+}
