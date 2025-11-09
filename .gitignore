@@ -16,6 +16,7 @@ out
 # Production
 build
 dist
+*.tsbuildinfo
 
 # Misc
 .DS_Store
@@ -33,3 +34,6 @@ yarn-error.log*
 .idea
 *.swp
 *.swo
+
+# Claude
+.claude/settings.local.json

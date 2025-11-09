@@ -16,7 +16,7 @@ import {
 
 export function IProovCamera() {
   const [isSupported, setIsSupported] = useState<boolean>(false);
-  const { state, videoUrl, thumbnailUrl, startCapture, stopCapture, currentFlashState } = useIProovCapture();
+  const { state, videoUrl, startCapture, stopCapture, currentFlashState } = useIProovCapture();
 
   useEffect(() => {
     const support = checkWebCodecsSupport();
@@ -77,12 +77,19 @@ export function IProovCamera() {
             <Card className="mb-6 bg-gray-800/90 backdrop-blur-sm border-gray-700">
               <CardContent className="p-6">
                 <div className="mb-6">
-                  <div className="flex justify-between items-center mb-4" role="status" aria-live="polite">
+                  <output
+                    className="flex justify-between items-center mb-4"
+                    aria-live="polite"
+                  >
                     <span className="text-white font-semibold text-lg">Status:</span>
                     {videoUrl ? (
                       <>
                         <Confetti />
-                        <Badge variant="success" className="text-base px-4 py-2" data-testid="status-badge">
+                        <Badge
+                          variant="success"
+                          className="text-base px-4 py-2"
+                          data-testid="status-badge"
+                        >
                           ✓ Complete
                         </Badge>
                       </>
@@ -95,15 +102,13 @@ export function IProovCamera() {
                         {state.isCapturing ? "● Capturing..." : "Ready"}
                       </Badge>
                     )}
-                  </div>
+                  </output>
 
                   {state.isCapturing && (
                     <>
                       <div className="flex justify-between items-center mb-3 text-white">
                         <span className="font-medium">Current Frame:</span>
-                        <span className="text-gray-300">
-                          {state.currentFrame + 1} / 20
-                        </span>
+                        <span className="text-gray-300">{state.currentFrame + 1} / 20</span>
                       </div>
 
                       <div className="flex justify-between items-center mb-3 text-white">
@@ -125,6 +130,7 @@ export function IProovCamera() {
                           aria-valuemin={0}
                           aria-valuemax={100}
                           aria-label="Capture progress"
+                          tabIndex={0}
                         >
                           <div
                             className="bg-gradient-to-r from-blue-500 to-purple-600 h-3 rounded-full transition-all duration-300"

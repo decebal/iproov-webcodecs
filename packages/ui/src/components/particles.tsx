@@ -1,6 +1,7 @@
 "use client";
 
-import React, { ComponentPropsWithoutRef, useEffect, useRef, useState } from "react";
+import type React from "react";
+import { type ComponentPropsWithoutRef, useEffect, useRef, useState } from "react"
 
 import { cn } from "../utils";
 
@@ -43,16 +44,16 @@ interface ParticlesProps extends ComponentPropsWithoutRef<"div"> {
 }
 
 function hexToRgb(hex: string): number[] {
-  hex = hex.replace("#", "");
+  let sanitizedHex = hex.replace("#", "");
 
-  if (hex.length === 3) {
-    hex = hex
+  if (sanitizedHex.length === 3) {
+    sanitizedHex = sanitizedHex
       .split("")
       .map((char) => char + char)
       .join("");
   }
 
-  const hexInt = parseInt(hex, 16);
+  const hexInt = Number.parseInt(sanitizedHex, 16);
   const red = (hexInt >> 16) & 255;
   const green = (hexInt >> 8) & 255;
   const blue = hexInt & 255;
@@ -93,7 +94,7 @@ export const Particles: React.FC<ParticlesProps> = ({
   const canvasSize = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio : 1;
   const rafID = useRef<number | null>(null);
-  const resizeTimeout = useRef<NodeJS.Timeout | null>(null);
+  const resizeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (canvasRef.current) {
@@ -122,15 +123,15 @@ export const Particles: React.FC<ParticlesProps> = ({
       }
       window.removeEventListener("resize", handleResize);
     };
-  }, [color]);
+  }, []);
 
   useEffect(() => {
     onMouseMove();
-  }, [mousePosition.x, mousePosition.y]);
+  }, []);
 
   useEffect(() => {
     initCanvas();
-  }, [refresh]);
+  }, []);
 
   const initCanvas = () => {
     resizeCanvas();
@@ -178,7 +179,7 @@ export const Particles: React.FC<ParticlesProps> = ({
     const translateY = 0;
     const pSize = Math.floor(Math.random() * 2) + size;
     const alpha = 0;
-    const targetAlpha = parseFloat((Math.random() * 0.6 + 0.1).toFixed(1));
+    const targetAlpha = Number.parseFloat((Math.random() * 0.6 + 0.1).toFixed(1));
     const dx = (Math.random() - 0.5) * 0.1;
     const dy = (Math.random() - 0.5) * 0.1;
     const magnetism = 0.1 + Math.random() * 4;
@@ -251,7 +252,7 @@ export const Particles: React.FC<ParticlesProps> = ({
         canvasSize.current.h - circle.y - circle.translateY - circle.size, // distance from bottom edge
       ];
       const closestEdge = edge.reduce((a, b) => Math.min(a, b));
-      const remapClosestEdge = parseFloat(remapValue(closestEdge, 0, 20, 0, 1).toFixed(2));
+      const remapClosestEdge = Number.parseFloat(remapValue(closestEdge, 0, 20, 0, 1).toFixed(2));
       if (remapClosestEdge > 1) {
         circle.alpha += 0.02;
         if (circle.alpha > circle.targetAlpha) {

@@ -21,10 +21,12 @@ describe("Video Encoder", () => {
         static async isConfigSupported() {
           return { supported: true };
         }
-        constructor(init: any) {
+        // biome-ignore lint/suspicious/noExplicitAny: Test mock constructor requires any type
+        constructor(_init: any) {
           Object.assign(this, { state: "configured" });
         }
         configure() {}
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type
       } as any;
 
       const encoder = await createVideoEncoder(config, onChunk, onError);
@@ -49,10 +51,12 @@ describe("Video Encoder", () => {
 
       // Mock VideoEncoder to test unsupported config
       const originalVideoEncoder = global.VideoEncoder;
+      // biome-ignore lint/complexity/noStaticOnlyClass: Test mock class requires static method
       global.VideoEncoder = class {
         static async isConfigSupported() {
           return { supported: false };
         }
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type
       } as any;
 
       await expect(createVideoEncoder(invalidConfig, onChunk, onError)).rejects.toThrow(
@@ -80,10 +84,12 @@ describe("Video Encoder", () => {
           isConfigSupportedCalled = true;
           return { supported: true };
         }
-        constructor(init: any) {
+        // biome-ignore lint/suspicious/noExplicitAny: Test mock constructor requires any type
+        constructor(_init: any) {
           Object.assign(this, { state: "configured" });
         }
         configure() {}
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type
       } as any;
 
       const onChunk = mock(() => {});
@@ -101,14 +107,16 @@ describe("Video Encoder", () => {
     it("should encode all frames in sequence", async () => {
       const mockEncoder = {
         encode: mock(() => {}),
-        flush: mock(() => {}).mockResolvedValue(undefined),
+        flush: mock(() => Promise.resolve()),
         state: "configured",
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for VideoEncoder
       } as any;
 
       const mockFrames = [
         { close: mock(() => {}) },
         { close: mock(() => {}) },
         { close: mock(() => {}) },
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for VideoFrame array
       ] as any[];
 
       await encodeFrames(mockEncoder, mockFrames);
@@ -120,11 +128,14 @@ describe("Video Encoder", () => {
     it("should close frames after encoding", async () => {
       const mockEncoder = {
         encode: mock(() => {}),
-        flush: mock(() => {}).mockResolvedValue(undefined),
+        flush: mock(() => Promise.resolve()),
         state: "configured",
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for VideoEncoder
       } as any;
 
-      const mockFrames = [{ close: mock(() => {}) }, { close: mock(() => {}) }] as any[];
+      const mockFrames = [{ close: mock(() => {}) }, { close: mock(() => {}) }
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for VideoFrame array
+      ] as any[];
 
       await encodeFrames(mockEncoder, mockFrames);
 
@@ -139,9 +150,12 @@ describe("Video Encoder", () => {
         }),
         flush: mock(() => {}),
         state: "configured",
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for VideoEncoder
       } as any;
 
-      const mockFrames = [{ close: mock(() => {}) }] as any[];
+      const mockFrames = [{ close: mock(() => {}) }
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for VideoFrame array
+      ] as any[];
 
       await expect(encodeFrames(mockEncoder, mockFrames)).rejects.toThrow("Encoding failed");
     });
@@ -149,11 +163,14 @@ describe("Video Encoder", () => {
     it("should flush encoder after all frames encoded", async () => {
       const mockEncoder = {
         encode: mock(() => {}),
-        flush: mock(() => {}).mockResolvedValue(undefined),
+        flush: mock(() => Promise.resolve()),
         state: "configured",
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for VideoEncoder
       } as any;
 
-      const mockFrames = [{ close: mock(() => {}) }] as any[];
+      const mockFrames = [{ close: mock(() => {}) }
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for VideoFrame array
+      ] as any[];
 
       await encodeFrames(mockEncoder, mockFrames);
 
@@ -162,35 +179,107 @@ describe("Video Encoder", () => {
   });
 
   describe("createVideoBlob", () => {
-    // Skip these tests in non-browser environment as webm-muxer requires browser APIs
-    it.skip("should create a blob from encoded chunks", async () => {
+    it("should create a blob from encoded chunks", async () => {
+      // Mock EncodedVideoChunk constructor if not available (Node/Bun environment)
+      // biome-ignore lint/suspicious/noExplicitAny: Test setup requires any type for global mocking
+      const originalEncodedVideoChunk = (global as any).EncodedVideoChunk;
+      if (typeof EncodedVideoChunk === "undefined") {
+        // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for browser API
+        (global as any).EncodedVideoChunk = class EncodedVideoChunk {
+          type: string;
+          timestamp: number;
+          duration: number;
+          byteLength: number;
+          copyTo: (dest: Uint8Array) => void;
+
+          // biome-ignore lint/suspicious/noExplicitAny: Test mock constructor requires any type
+          constructor(init: any) {
+            this.type = init.type;
+            this.timestamp = init.timestamp;
+            this.duration = init.duration;
+            this.byteLength = init.byteLength;
+            this.copyTo = init.copyTo;
+          }
+        };
+      }
+
       const mockChunks = [
-        {
+        // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for EncodedVideoChunk array
+        new (global as any).EncodedVideoChunk({
           type: "key",
           timestamp: 0,
           duration: 33000,
           byteLength: 100,
-          copyTo: mock((dest: Uint8Array) => {
+          copyTo: (dest: Uint8Array) => {
             for (let i = 0; i < 100; i++) dest[i] = i % 256;
-          })
-        },
-      ] as any[];
+          },
+        }),
+      ];
 
       const blob = await createVideoBlob(mockChunks, 1920, 1080, 30);
 
       expect(blob).toBeInstanceOf(Blob);
       expect(blob.type).toContain("webm");
+
+      // Restore original if it existed
+      if (originalEncodedVideoChunk) {
+        // biome-ignore lint/suspicious/noExplicitAny: Test cleanup requires any type for global mocking
+        (global as any).EncodedVideoChunk = originalEncodedVideoChunk;
+      } else {
+        // biome-ignore lint/suspicious/noExplicitAny: Test cleanup requires any type for global mocking
+        (global as any).EncodedVideoChunk = undefined;
+      }
     });
 
-    it.skip("should handle empty chunk array", async () => {
+    it("should handle empty chunk array", async () => {
+      // Mock EncodedVideoChunk constructor if not available
+      // biome-ignore lint/suspicious/noExplicitAny: Test setup requires any type for global mocking
+      const originalEncodedVideoChunk = (global as any).EncodedVideoChunk;
+      if (typeof EncodedVideoChunk === "undefined") {
+        // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for browser API
+        (global as any).EncodedVideoChunk = class EncodedVideoChunk {};
+      }
+
       const blob = await createVideoBlob([], 1920, 1080, 30);
 
       expect(blob).toBeInstanceOf(Blob);
       // WebM container still has headers even with no chunks
       expect(blob.size).toBeGreaterThan(0);
+
+      // Restore original
+      if (originalEncodedVideoChunk) {
+        // biome-ignore lint/suspicious/noExplicitAny: Test cleanup requires any type for global mocking
+        (global as any).EncodedVideoChunk = originalEncodedVideoChunk;
+      } else {
+        // biome-ignore lint/suspicious/noExplicitAny: Test cleanup requires any type for global mocking
+        (global as any).EncodedVideoChunk = undefined;
+      }
     });
 
-    it.skip("should combine multiple chunks into valid WebM", async () => {
+    it("should combine multiple chunks into valid WebM", async () => {
+      // Mock EncodedVideoChunk constructor if not available
+      // biome-ignore lint/suspicious/noExplicitAny: Test setup requires any type for global mocking
+      const originalEncodedVideoChunk = (global as any).EncodedVideoChunk;
+      if (typeof EncodedVideoChunk === "undefined") {
+        // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for browser API
+        (global as any).EncodedVideoChunk = class EncodedVideoChunk {
+          type: string;
+          timestamp: number;
+          duration: number;
+          byteLength: number;
+          copyTo: (dest: Uint8Array) => void;
+
+          // biome-ignore lint/suspicious/noExplicitAny: Test mock constructor requires any type
+          constructor(init: any) {
+            this.type = init.type;
+            this.timestamp = init.timestamp;
+            this.duration = init.duration;
+            this.byteLength = init.byteLength;
+            this.copyTo = init.copyTo;
+          }
+        };
+      }
+
       const chunk1Data = new Uint8Array(100);
       const chunk2Data = new Uint8Array(100);
 
@@ -200,7 +289,8 @@ describe("Video Encoder", () => {
       }
 
       const mockChunks = [
-        {
+        // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for EncodedVideoChunk array
+        new (global as any).EncodedVideoChunk({
           type: "key",
           timestamp: 0,
           duration: 33000,
@@ -208,8 +298,9 @@ describe("Video Encoder", () => {
           copyTo: (dest: Uint8Array) => {
             dest.set(chunk1Data);
           },
-        },
-        {
+        }),
+        // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for EncodedVideoChunk array
+        new (global as any).EncodedVideoChunk({
           type: "delta",
           timestamp: 33000,
           duration: 33000,
@@ -217,13 +308,22 @@ describe("Video Encoder", () => {
           copyTo: (dest: Uint8Array) => {
             dest.set(chunk2Data);
           },
-        },
-      ] as any[];
+        }),
+      ];
 
       const blob = await createVideoBlob(mockChunks, 1920, 1080, 30);
 
       expect(blob.size).toBeGreaterThan(0);
       expect(blob.type).toContain("webm");
+
+      // Restore original
+      if (originalEncodedVideoChunk) {
+        // biome-ignore lint/suspicious/noExplicitAny: Test cleanup requires any type for global mocking
+        (global as any).EncodedVideoChunk = originalEncodedVideoChunk;
+      } else {
+        // biome-ignore lint/suspicious/noExplicitAny: Test cleanup requires any type for global mocking
+        (global as any).EncodedVideoChunk = undefined;
+      }
     });
   });
 });

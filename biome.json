@@ -1,5 +1,15 @@
 {
   "$schema": "https://biomejs.dev/schemas/1.8.3/schema.json",
+  "files": {
+    "ignore": [
+      ".next",
+      "node_modules",
+      "dist",
+      ".turbo",
+      "coverage",
+      "build"
+    ]
+  },
   "organizeImports": {
     "enabled": true
   },

@@ -69,7 +69,13 @@ export function useIProovCapture(): UseIProovCaptureResult {
    */
   const startCapture = useCallback(async () => {
     try {
-      setState((prev) => ({ ...prev, isCapturing: true, error: null, currentFrame: 0, capturedFrames: 0 }));
+      setState((prev) => ({
+        ...prev,
+        isCapturing: true,
+        error: null,
+        currentFrame: 0,
+        capturedFrames: 0,
+      }));
 
       // Reset all state including video URLs
       setVideoUrl(null);
@@ -154,18 +160,22 @@ export function useIProovCapture(): UseIProovCaptureResult {
           // Capture thumbnail from first frame
           if (i === 0 && videoElementRef.current) {
             try {
-              const canvas = document.createElement('canvas');
+              const canvas = document.createElement("canvas");
               canvas.width = videoElementRef.current.videoWidth;
               canvas.height = videoElementRef.current.videoHeight;
-              const ctx = canvas.getContext('2d');
+              const ctx = canvas.getContext("2d");
               if (ctx) {
                 ctx.drawImage(videoElementRef.current, 0, 0);
-                canvas.toBlob((blob) => {
-                  if (blob) {
-                    const url = URL.createObjectURL(blob);
-                    setThumbnailUrl(url);
-                  }
-                }, 'image/jpeg', 0.9);
+                canvas.toBlob(
+                  (blob) => {
+                    if (blob) {
+                      const url = URL.createObjectURL(blob);
+                      setThumbnailUrl(url);
+                    }
+                  },
+                  "image/jpeg",
+                  0.9
+                );
               }
             } catch (error) {
               // Thumbnail capture failed - not critical, continue
@@ -215,11 +225,11 @@ export function useIProovCapture(): UseIProovCaptureResult {
         }
 
         // Close encoder
-        if (encoderRef.current && encoderRef.current.state !== 'closed') {
+        if (encoderRef.current && encoderRef.current.state !== "closed") {
           try {
             encoderRef.current.close();
           } catch (error) {
-            console.error('Error closing encoder in cleanup:', error);
+            console.error("Error closing encoder in cleanup:", error);
           }
           encoderRef.current = null;
         }
@@ -247,11 +257,11 @@ export function useIProovCapture(): UseIProovCaptureResult {
     }
 
     // Close encoder safely
-    if (encoderRef.current && encoderRef.current.state !== 'closed') {
+    if (encoderRef.current && encoderRef.current.state !== "closed") {
       try {
         encoderRef.current.close();
       } catch (error) {
-        console.error('Error closing encoder:', error);
+        console.error("Error closing encoder:", error);
       }
       encoderRef.current = null;
     }
@@ -261,7 +271,7 @@ export function useIProovCapture(): UseIProovCaptureResult {
       try {
         frame.close();
       } catch (error) {
-        console.error('Error closing frame:', error);
+        console.error("Error closing frame:", error);
       }
     }
     framesRef.current = [];

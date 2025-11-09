@@ -34,9 +34,7 @@ export async function selectBestCamera(): Promise<MediaDeviceInfo | null> {
     }
 
     // Prefer front-facing cameras (those with "front" in label)
-    const frontCamera = cameras.find((camera) =>
-      camera.label.toLowerCase().includes("front")
-    );
+    const frontCamera = cameras.find((camera) => camera.label.toLowerCase().includes("front"));
 
     // Return front camera if found, otherwise return first available
     return frontCamera || cameras[0];
@@ -92,9 +90,9 @@ export async function requestCameraAccess(): Promise<MediaStream> {
  * @param stream MediaStream to stop
  */
 export function stopMediaStream(stream: MediaStream): void {
-  stream.getTracks().forEach((track) => {
+  for (const track of stream.getTracks()) {
     track.stop();
-  });
+  }
 }
 
 /**

@@ -62,10 +62,12 @@ test.describe("iProov Requirements Verification", () => {
     await startButton.click();
 
     // Verify capture started (confirms camera access was granted)
-    await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
+    await expect(page.getByRole("button", { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
 
     // Verify flash state shows (confirms capture is working)
-    await expect(page.locator('[class*="px-3 py-1 rounded bg-"]').filter({ hasText: /^(Black|White)$/ })).toBeVisible();
+    await expect(
+      page.locator('[class*="px-3 py-1 rounded bg-"]').filter({ hasText: /^(Black|White)$/ })
+    ).toBeVisible();
 
     // Note: Specific camera constraint verification happens in unit tests
     // E2E confirms camera access works in real browser environment
@@ -94,10 +96,12 @@ test.describe("iProov Requirements Verification", () => {
     await startButton.click();
 
     // Wait for capture to start
-    await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
+    await expect(page.getByRole("button", { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
 
     // Verify flash state indicator appears (using test ID for specificity)
-    const flashIndicator = page.locator('[class*="px-3 py-1 rounded bg-"]').filter({ hasText: /^(Black|White)$/ });
+    const flashIndicator = page
+      .locator('[class*="px-3 py-1 rounded bg-"]')
+      .filter({ hasText: /^(Black|White)$/ });
     await expect(flashIndicator).toBeVisible();
 
     // Check background changes during capture
@@ -134,7 +138,7 @@ test.describe("iProov Requirements Verification", () => {
     await startButton.click();
 
     // Verify capturing status
-    await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
+    await expect(page.getByRole("button", { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
 
     // Track frame count updates
     const frameCountUpdates: string[] = [];
@@ -190,7 +194,7 @@ test.describe("iProov Requirements Verification", () => {
     // Start capture
     await startButton.click();
 
-    await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
+    await expect(page.getByRole("button", { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
 
     // Observe flash state over 10 seconds
     for (let i = 0; i < 20; i++) {
@@ -240,14 +244,14 @@ test.describe("iProov Requirements Verification", () => {
     await startButton.click();
 
     // Wait for capture to start
-    await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
+    await expect(page.getByRole("button", { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
 
     // Wait for capture to complete (20 frames at 500ms each = 10s + encoding time)
     await page.waitForTimeout(20000);
 
     // Wait for completion status (extended timeout for slower systems)
     await expect(
-      page.locator('[class*="px-3 py-1 rounded"]').filter({ hasText: 'Complete' })
+      page.locator('[class*="px-3 py-1 rounded"]').filter({ hasText: "Complete" })
     ).toBeVisible({ timeout: 10000 });
 
     // Verify video element is present
@@ -285,18 +289,18 @@ test.describe("iProov Requirements Verification", () => {
     await startButton.click();
 
     // Wait for capture to start
-    await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
+    await expect(page.getByRole("button", { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
 
     // Wait for capture to complete (20 frames at 500ms each = 10s + encoding time)
     await page.waitForTimeout(15000);
 
     // Wait for completion status to show
     await expect(
-      page.locator('[class*="px-3 py-1 rounded"]').filter({ hasText: 'Complete' })
+      page.locator('[class*="px-3 py-1 rounded"]').filter({ hasText: "Complete" })
     ).toBeVisible({ timeout: 5000 });
 
     // Verify capture button no longer shows "Capturing"
-    await expect(page.getByRole('button', { name: /Capturing/i })).not.toBeVisible();
+    await expect(page.getByRole("button", { name: /Capturing/i })).not.toBeVisible();
 
     // Note: Encoder cleanup happens internally
     // We verify by checking that no errors occur and status is correct
@@ -319,14 +323,14 @@ test.describe("iProov Requirements Verification", () => {
     // Start capture (camera should turn on)
     await startButton.click();
 
-    await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
+    await expect(page.getByRole("button", { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
 
     // Wait for capture to complete (20 frames at 500ms each = 10s + encoding time)
     await page.waitForTimeout(15000);
 
     // Wait for completion status to show
     await expect(
-      page.locator('[class*="px-3 py-1 rounded"]').filter({ hasText: 'Complete' })
+      page.locator('[class*="px-3 py-1 rounded"]').filter({ hasText: "Complete" })
     ).toBeVisible({ timeout: 5000 });
 
     // Check that media stream is stopped
@@ -340,7 +344,7 @@ test.describe("iProov Requirements Verification", () => {
     expect(streamsStopped).toBe(true);
 
     // Verify no "Capturing" status (camera stopped)
-    await expect(page.getByRole('button', { name: /Capturing/i })).not.toBeVisible();
+    await expect(page.getByRole("button", { name: /Capturing/i })).not.toBeVisible();
   });
 
   /**
@@ -362,8 +366,10 @@ test.describe("iProov Requirements Verification", () => {
     await startButton.click();
 
     // REQ-2 & REQ-3: Verify capturing with flash
-    await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
-    await expect(page.locator('[class*="px-3 py-1 rounded bg-"]').filter({ hasText: /^(Black|White)$/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
+    await expect(
+      page.locator('[class*="px-3 py-1 rounded bg-"]').filter({ hasText: /^(Black|White)$/ })
+    ).toBeVisible();
 
     // REQ-4: Verify progress (20 frames over 10 seconds)
     await expect(page.getByText(/frames captured/i)).toBeVisible();
@@ -374,7 +380,7 @@ test.describe("iProov Requirements Verification", () => {
 
     // REQ-5a: Verify video displayed
     await expect(
-      page.locator('[class*="px-3 py-1 rounded"]').filter({ hasText: 'Complete' })
+      page.locator('[class*="px-3 py-1 rounded"]').filter({ hasText: "Complete" })
     ).toBeVisible({ timeout: 5000 });
 
     const video = page.getByTestId("captured-video");
@@ -384,8 +390,8 @@ test.describe("iProov Requirements Verification", () => {
     expect(videoSrc).toContain("blob:");
 
     // REQ-5b & REQ-5c: Verify cleanup (status shows complete, not capturing)
-    await expect(page.getByRole('button', { name: /Capturing/i })).not.toBeVisible();
-    await expect(page.getByText('Complete', { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Capturing/i })).not.toBeVisible();
+    await expect(page.getByText("Complete", { exact: true })).toBeVisible();
 
     // Verify "How it works" section is present
     await expect(page.getByRole("heading", { name: /How it works/i })).toBeVisible();
@@ -407,7 +413,7 @@ test.describe("iProov Requirements Verification", () => {
     // Start capture
     await startButton.click();
 
-    await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
+    await expect(page.getByRole("button", { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
 
     // Wait 2 seconds then stop
     await page.waitForTimeout(2000);
@@ -421,7 +427,7 @@ test.describe("iProov Requirements Verification", () => {
       await expect(page.getByText(/Ready/i)).toBeVisible();
 
       // Verify no longer capturing
-      await expect(page.getByRole('button', { name: /Capturing/i })).not.toBeVisible();
+      await expect(page.getByRole("button", { name: /Capturing/i })).not.toBeVisible();
     }
   });
 
@@ -442,14 +448,14 @@ test.describe("iProov Requirements Verification", () => {
     // Start capture
     await startButton.click();
 
-    await expect(page.getByRole('button', { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
+    await expect(page.getByRole("button", { name: /Capturing/i })).toBeVisible({ timeout: 2000 });
 
     // Wait for capture to complete (20 frames at 500ms each = 10s + encoding time)
     await page.waitForTimeout(15000);
 
     // Wait for completion status to appear
     await expect(
-      page.locator('[class*="px-3 py-1 rounded"]').filter({ hasText: 'Complete' })
+      page.locator('[class*="px-3 py-1 rounded"]').filter({ hasText: "Complete" })
     ).toBeVisible({ timeout: 5000 });
   });
 });

@@ -17,7 +17,9 @@ test.describe("iProov Camera Capture", () => {
     await page.goto("/");
 
     // Should either show the camera interface or unsupported message
-    const heading = page.getByRole("heading", { name: /iProov Camera Capture|Browser Not Supported/ });
+    const heading = page.getByRole("heading", {
+      name: /iProov Camera Capture|Browser Not Supported/,
+    });
     await expect(heading).toBeVisible();
   });
 

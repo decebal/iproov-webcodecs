@@ -137,7 +137,7 @@ iproov/
 bun run test
 
 # Unit tests (specific package)
-cd apps/web && bun run test
+bun run test:web
 
 # E2E tests
 bun run test:e2e

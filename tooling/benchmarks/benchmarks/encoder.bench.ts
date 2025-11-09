@@ -46,10 +46,7 @@ class MockVideoEncoder {
 class MockVideoFrame {
   timestamp: number;
 
-  constructor(
-    _canvas: unknown,
-    options: { timestamp: number }
-  ) {
+  constructor(_canvas: unknown, options: { timestamp: number }) {
     this.timestamp = options.timestamp;
   }
 

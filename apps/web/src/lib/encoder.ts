@@ -1,5 +1,4 @@
 import type { VideoEncoderConfig } from "@iproov/shared";
-import { DEFAULT_VIDEO_CONFIG } from "@iproov/shared/utils";
 
 /**
  * Creates and configures a VideoEncoder for encoding frames
@@ -66,7 +65,7 @@ export async function encodeFrames(encoder: VideoEncoder, frames: VideoFrame[]):
     // Flush encoder to ensure all frames are processed with timeout
     const flushPromise = encoder.flush();
     const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Encoder flush timeout after 15s')), 15000)
+      setTimeout(() => reject(new Error("Encoder flush timeout after 15s")), 15000)
     );
 
     await Promise.race([flushPromise, timeoutPromise]);
@@ -90,7 +89,7 @@ export async function createVideoBlob(
   chunks: EncodedVideoChunk[],
   width: number,
   height: number,
-  framerate: number = 30
+  framerate = 30
 ): Promise<Blob> {
   const { Muxer, ArrayBufferTarget } = await import("webm-muxer");
 
@@ -118,4 +117,3 @@ export async function createVideoBlob(
   const arrayBuffer = target.buffer;
   return new Blob([arrayBuffer], { type: "video/webm; codecs=vp8" });
 }
-

@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import React, {
+import type React from "react";
+import {
   createContext,
   forwardRef,
   useCallback,
@@ -16,8 +17,6 @@ import type {
   Options as ConfettiOptions,
 } from "canvas-confetti";
 import confetti from "canvas-confetti";
-
-import { Button } from "./button";
 
 type Api = {
   fire: (options?: ConfettiOptions) => void;
@@ -108,36 +107,3 @@ ConfettiComponent.displayName = "Confetti";
 
 // Export as Confetti
 export const Confetti = ConfettiComponent;
-
-interface ConfettiButtonProps extends React.ComponentProps<"button"> {
-  options?: ConfettiOptions & ConfettiGlobalOptions & { canvas?: HTMLCanvasElement };
-}
-
-const ConfettiButtonComponent = ({ options, children, ...props }: ConfettiButtonProps) => {
-  const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
-    try {
-      const rect = event.currentTarget.getBoundingClientRect();
-      const x = rect.left + rect.width / 2;
-      const y = rect.top + rect.height / 2;
-      await confetti({
-        ...options,
-        origin: {
-          x: x / window.innerWidth,
-          y: y / window.innerHeight,
-        },
-      });
-    } catch (error) {
-      console.error("Confetti button error:", error);
-    }
-  };
-
-  return (
-    <Button onClick={handleClick} {...props}>
-      {children}
-    </Button>
-  );
-};
-
-ConfettiButtonComponent.displayName = "ConfettiButton";
-
-export const ConfettiButton = ConfettiButtonComponent;

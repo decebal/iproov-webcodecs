@@ -4,7 +4,9 @@
 
 import type { FlashState } from "../types/iproov";
 
-export const FLASH_SEQUENCE: FlashState[] = [0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1];
+export const FLASH_SEQUENCE: FlashState[] = [
+  0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1,
+];
 
 export const TOTAL_DURATION_MS = 10000; // 10 seconds
 export const FRAME_COUNT = 20;

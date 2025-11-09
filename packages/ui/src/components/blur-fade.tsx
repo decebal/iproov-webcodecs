@@ -4,10 +4,10 @@ import { useRef } from "react";
 import {
   AnimatePresence,
   motion,
-  MotionProps,
+  type MotionProps,
   useInView,
-  UseInViewOptions,
-  Variants,
+  type UseInViewOptions,
+  type Variants,
 } from "motion/react";
 
 type MarginType = UseInViewOptions["margin"];
@@ -54,7 +54,7 @@ export function BlurFade({
     visible: {
       [direction === "left" || direction === "right" ? "x" : "y"]: 0,
       opacity: 1,
-      filter: `blur(0px)`,
+      filter: "blur(0px)",
     },
   };
   const combinedVariants = variant || defaultVariants;

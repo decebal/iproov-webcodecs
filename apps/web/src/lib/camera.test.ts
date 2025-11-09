@@ -72,6 +72,7 @@ describe("Camera Utilities", () => {
       // Mock enumerateDevices
       mockMediaDevices({
         enumerateDevices: mock(() => Promise.resolve(mockDevices)),
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type
       } as any);
 
       const result = await selectBestCamera();
@@ -93,6 +94,7 @@ describe("Camera Utilities", () => {
 
       mockMediaDevices({
         enumerateDevices: mock(() => Promise.resolve(mockDevices)),
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type
       } as any);
 
       const result = await selectBestCamera();
@@ -103,6 +105,7 @@ describe("Camera Utilities", () => {
     it("should handle errors gracefully", async () => {
       mockMediaDevices({
         enumerateDevices: mock(() => Promise.reject(new Error("Permission denied"))),
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type
       } as any);
 
       const result = await selectBestCamera();
@@ -113,8 +116,11 @@ describe("Camera Utilities", () => {
 
   describe("checkWebCodecsSupport", () => {
     it("should detect WebCodecs support when available", () => {
+      // biome-ignore lint/suspicious/noExplicitAny: Test setup requires any type for global mocking
       global.VideoEncoder = class {} as any;
+      // biome-ignore lint/suspicious/noExplicitAny: Test setup requires any type for global mocking
       global.VideoDecoder = class {} as any;
+      // biome-ignore lint/suspicious/noExplicitAny: Test setup requires any type for global mocking
       global.VideoFrame = class {} as any;
 
       const support = checkWebCodecsSupport();
@@ -128,7 +134,7 @@ describe("Camera Utilities", () => {
     it("should detect when VideoEncoder is missing", () => {
       const originalEncoder = global.VideoEncoder;
       // @ts-ignore
-      delete global.VideoEncoder;
+      global.VideoEncoder = undefined;
 
       const support = checkWebCodecsSupport();
 
@@ -139,8 +145,11 @@ describe("Camera Utilities", () => {
     });
 
     it("should report full support status", () => {
+      // biome-ignore lint/suspicious/noExplicitAny: Test setup requires any type for global mocking
       global.VideoEncoder = class {} as any;
+      // biome-ignore lint/suspicious/noExplicitAny: Test setup requires any type for global mocking
       global.VideoDecoder = class {} as any;
+      // biome-ignore lint/suspicious/noExplicitAny: Test setup requires any type for global mocking
       global.VideoFrame = class {} as any;
 
       const support = checkWebCodecsSupport();
@@ -159,11 +168,13 @@ describe("Camera Utilities", () => {
       const mockStream = {
         getTracks: () => [{ stop: mock(() => {}) }],
         getVideoTracks: () => [{ getSettings: () => ({ width: 1920, height: 1080 }) }],
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type for MediaStream
       } as any;
 
       const getUserMediaMock = mock(() => Promise.resolve(mockStream));
       mockMediaDevices({
         getUserMedia: getUserMediaMock,
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type
       } as any);
 
       const stream = await requestCameraAccess();
@@ -182,6 +193,7 @@ describe("Camera Utilities", () => {
     it("should throw error when camera access denied", async () => {
       mockMediaDevices({
         getUserMedia: mock(() => Promise.reject(new Error("Permission denied"))),
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type
       } as any);
 
       await expect(requestCameraAccess()).rejects.toThrow("Permission denied");
@@ -193,6 +205,7 @@ describe("Camera Utilities", () => {
 
       mockMediaDevices({
         getUserMedia: mock(() => Promise.reject(error)),
+      // biome-ignore lint/suspicious/noExplicitAny: Test mocking requires any type
       } as any);
 
       await expect(requestCameraAccess()).rejects.toThrow("User denied camera permission");
