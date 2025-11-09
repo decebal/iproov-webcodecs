@@ -10,30 +10,6 @@ export interface FlashPattern {
   frameCount: number;
 }
 
-export interface CaptureFrame {
-  frame: VideoFrame;
-  timestamp: number;
-  flashState: FlashState;
-}
-
-export interface EncodedChunk {
-  chunk: EncodedVideoChunk;
-  timestamp: number;
-}
-
-export interface CameraConstraints {
-  facingMode: "user" | "environment";
-  width: { ideal: number };
-  height: { ideal: number };
-}
-
-export interface CaptureConfig {
-  pattern: FlashPattern;
-  videoCodec: string;
-  videoBitrate: number;
-  frameRate: number;
-}
-
 export interface CaptureState {
   isCapturing: boolean;
   currentFrame: number;

@@ -4,58 +4,57 @@ import { useEffect, useState } from "react";
 import { useIProovCapture } from "@/hooks/use-iproov-capture";
 import { checkWebCodecsSupport } from "@/lib/camera";
 import {
-  Button,
   Spinner,
   Particles,
-  BorderBeam,
-  MagicCard,
+  Card,
+  CardContent,
+  Badge,
   BlurFade,
   AuroraText,
-  RainbowButton,
+  Confetti,
 } from "@iproov/ui";
 
 export function IProovCamera() {
   const [isSupported, setIsSupported] = useState<boolean>(false);
-  const { state, videoUrl, startCapture, stopCapture, currentFlashState } = useIProovCapture();
+  const { state, videoUrl, thumbnailUrl, startCapture, stopCapture, currentFlashState } = useIProovCapture();
 
   useEffect(() => {
-    // Check WebCodecs support on mount
     const support = checkWebCodecsSupport();
     setIsSupported(support.isSupported);
   }, []);
 
-  // Background color based on flash state
   const backgroundColor =
     currentFlashState === null ? "bg-gray-900" : currentFlashState === 0 ? "bg-black" : "bg-white";
 
   if (!isSupported) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-900 text-white p-8">
-        <div className="max-w-2xl text-center">
-          <h1 className="text-4xl font-bold mb-4">Browser Not Supported</h1>
-          <p className="text-xl mb-4">
-            This feature requires WebCodecs API support, which is currently only available in
-            Google Chrome.
-          </p>
-          <p className="text-gray-400">
-            Please use the latest version of Google Chrome (desktop or Android) to access this
-            feature.
-          </p>
-        </div>
+        <Card className="max-w-2xl bg-gray-800 border-gray-700">
+          <CardContent className="pt-6">
+            <h1 className="text-4xl font-bold mb-4 text-center">Browser Not Supported</h1>
+            <p className="text-xl mb-4 text-center">
+              This feature requires WebCodecs API support, which is currently only available in
+              Google Chrome.
+            </p>
+            <p className="text-gray-400 text-center">
+              Please use the latest version of Google Chrome (desktop or Android) to access this
+              feature.
+            </p>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   return (
     <div className={`min-h-screen transition-colors duration-100 relative ${backgroundColor}`}>
-      {/* Animated particles background */}
       <Particles
         className="absolute inset-0"
         quantity={50}
         color={currentFlashState === 1 ? "#000000" : "#ffffff"}
       />
 
-      <div className="container mx-auto px-4 py-8 relative z-10">
+      <main className="container mx-auto px-4 py-8 relative z-10">
         <div className="max-w-4xl mx-auto">
           <BlurFade delay={0.2}>
             <h1
@@ -68,140 +67,159 @@ export function IProovCamera() {
           </BlurFade>
 
           {state.error && (
-            <div className="bg-red-500 text-white p-4 rounded-lg mb-6">
+            <div role="alert" className="bg-red-500 text-white p-4 rounded-lg mb-6">
               <p className="font-bold">Error:</p>
               <p>{state.error.message}</p>
             </div>
           )}
 
           <BlurFade delay={0.4}>
-            <div className="bg-gray-800 p-6 mb-6 rounded-xl border border-gray-700">
-            <div className="mb-4">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-white font-semibold">Status:</span>
-                <span
-                  className={`px-3 py-1 rounded ${
-                    state.isCapturing
-                      ? "bg-green-500 text-white"
-                      : videoUrl
-                        ? "bg-blue-500 text-white"
-                        : "bg-gray-600 text-gray-300"
-                  }`}
-                >
-                  {state.isCapturing ? "Capturing..." : videoUrl ? "Complete" : "Ready"}
-                </span>
-              </div>
-
-              {state.isCapturing && (
-                <>
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-white font-semibold">Current Frame:</span>
-                    <span className="text-gray-300">
-                      {state.currentFrame + 1} / 20
-                    </span>
+            <Card className="mb-6 bg-gray-800/90 backdrop-blur-sm border-gray-700">
+              <CardContent className="p-6">
+                <div className="mb-6">
+                  <div className="flex justify-between items-center mb-4" role="status" aria-live="polite">
+                    <span className="text-white font-semibold text-lg">Status:</span>
+                    {videoUrl ? (
+                      <>
+                        <Confetti />
+                        <Badge variant="success" className="text-base px-4 py-2" data-testid="status-badge">
+                          ✓ Complete
+                        </Badge>
+                      </>
+                    ) : (
+                      <Badge
+                        variant={state.isCapturing ? "default" : "secondary"}
+                        className="text-base px-4 py-2"
+                        data-testid="status-badge"
+                      >
+                        {state.isCapturing ? "● Capturing..." : "Ready"}
+                      </Badge>
+                    )}
                   </div>
 
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-white font-semibold">Flash State:</span>
-                    <span
-                      className={`px-3 py-1 rounded ${
-                        currentFlashState === 0
-                          ? "bg-black text-white border border-white"
-                          : "bg-white text-black"
-                      }`}
+                  {state.isCapturing && (
+                    <>
+                      <div className="flex justify-between items-center mb-3 text-white">
+                        <span className="font-medium">Current Frame:</span>
+                        <span className="text-gray-300">
+                          {state.currentFrame + 1} / 20
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between items-center mb-3 text-white">
+                        <span className="font-medium">Flash State:</span>
+                        <Badge
+                          variant={currentFlashState === 0 ? "default" : "secondary"}
+                          className="text-sm"
+                          data-testid="flash-state-badge"
+                        >
+                          {currentFlashState === 0 ? "Black" : "White"}
+                        </Badge>
+                      </div>
+
+                      <div className="mt-4">
+                        <div
+                          className="w-full bg-gray-700 rounded-full h-3"
+                          role="progressbar"
+                          aria-valuenow={((state.currentFrame + 1) / 20) * 100}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label="Capture progress"
+                        >
+                          <div
+                            className="bg-gradient-to-r from-blue-500 to-purple-600 h-3 rounded-full transition-all duration-300"
+                            style={{ width: `${((state.currentFrame + 1) / 20) * 100}%` }}
+                          />
+                        </div>
+                        <p className="text-gray-400 text-sm mt-2 text-center">
+                          {state.capturedFrames} frames captured
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <div className="flex gap-4">
+                  {!state.isCapturing ? (
+                    <button
+                      type="button"
+                      onClick={startCapture}
+                      disabled={state.isCapturing}
+                      aria-label="Start camera capture sequence"
+                      className="flex-1 h-11 px-8 rounded-xl text-sm font-medium bg-green-600 hover:bg-green-700 text-white transition-colors disabled:opacity-50 disabled:pointer-events-none"
                     >
-                      {currentFlashState === 0 ? "Black" : "White"}
-                    </span>
-                  </div>
-
-                  <div className="mt-4">
-                    <div className="w-full bg-gray-700 rounded-full h-2.5">
-                      <div
-                        className="bg-blue-600 h-2.5 rounded-full transition-all duration-300"
-                        style={{ width: `${((state.currentFrame + 1) / 20) * 100}%` }}
-                      ></div>
-                    </div>
-                    <p className="text-gray-400 text-sm mt-2 text-center">
-                      {state.capturedFrames} frames captured
-                    </p>
-                  </div>
-                </>
-              )}
-            </div>
-
-            <div className="flex gap-4">
-              <Button
-                onClick={startCapture}
-                disabled={state.isCapturing}
-                size="lg"
-                className="flex-1"
-              >
-                {state.isCapturing ? (
-                  <>
-                    <Spinner size="sm" className="mr-2" />
-                    Capturing...
-                  </>
-                ) : (
-                  "Start Capture"
-                )}
-              </Button>
-
-              {state.isCapturing && (
-                <RainbowButton
-                  onClick={stopCapture}
-                  className="flex-1"
-                >
-                  Stop Capture
-                </RainbowButton>
-              )}
-            </div>
-            </div>
+                      Start Capture
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        disabled
+                        aria-label="Capture in progress"
+                        aria-disabled="true"
+                        className="flex-1 h-11 px-8 rounded-xl text-sm font-medium bg-green-600/50 text-white cursor-not-allowed flex items-center justify-center gap-2"
+                      >
+                        <Spinner size="sm" aria-hidden="true" />
+                        <span>Capturing...</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={stopCapture}
+                        aria-label="Stop camera capture"
+                        className="flex-1 h-11 px-8 rounded-xl text-sm font-medium bg-red-600 hover:bg-red-700 text-white transition-colors"
+                      >
+                        Stop Capture
+                      </button>
+                    </>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           </BlurFade>
 
           {videoUrl && (
             <BlurFade delay={0.6}>
-              <MagicCard className="bg-gray-800 p-6 mb-6 relative">
-                <BorderBeam size={250} duration={15} delay={5} />
-                <h2 className="text-2xl font-bold text-white mb-4">
-                  <AuroraText>Captured Video</AuroraText>
-                </h2>
-                <div className="relative aspect-video bg-black rounded-lg overflow-hidden">
+              <Card className="mb-6 bg-gray-800/90 backdrop-blur-sm border-gray-700">
+                <CardContent className="p-6">
+                  <h2 className="text-2xl font-bold text-white mb-4">
+                    <AuroraText>Captured Video</AuroraText>
+                  </h2>
                   <video
                     src={videoUrl}
                     controls
                     autoPlay
                     loop
-                    className="w-full h-full"
+                    muted
+                    className="w-full rounded-lg"
                     data-testid="captured-video"
-                  >
-                    Your browser does not support the video tag.
-                  </video>
-                </div>
-                <p className="text-gray-400 text-sm mt-4">
-                  This video was captured using WebCodecs API with alternating black/white
-                  illumination over 10 seconds (20 frames total).
-                </p>
-              </MagicCard>
+                  />
+                  <p className="text-gray-400 text-sm mt-4">
+                    This video was captured using WebCodecs API with alternating black/white
+                    illumination over 10 seconds (20 frames total).
+                  </p>
+                </CardContent>
+              </Card>
             </BlurFade>
           )}
 
           <BlurFade delay={0.8}>
-            <MagicCard className="bg-gray-800 p-6 mt-6 relative">
-              <BorderBeam size={250} duration={18} delay={10} />
-              <h2 className="text-xl font-bold text-white mb-3">How it works:</h2>
-              <ol className="list-decimal list-inside text-gray-300 space-y-2">
-                <li>Requests access to your front-facing camera at highest resolution</li>
-                <li>
-                  Captures 20 frames over 10 seconds with alternating black/white screen flashes
-                </li>
-                <li>Encodes frames using WebCodecs API (VP8 codec)</li>
-                <li>Displays the resulting video for review</li>
-                <li>Automatically releases camera and encoder resources when complete</li>
-              </ol>
-            </MagicCard>
+            <Card className="mt-6 bg-gray-800/90 backdrop-blur-sm border-gray-700">
+              <CardContent className="p-6">
+                <h2 className="text-xl font-bold text-white mb-3">How it works:</h2>
+                <ol className="list-decimal list-inside text-gray-300 space-y-2">
+                  <li>Requests access to your front-facing camera at highest resolution</li>
+                  <li>
+                    Captures 20 frames over 10 seconds with alternating black/white screen flashes
+                  </li>
+                  <li>Encodes frames using WebCodecs API (VP8 codec)</li>
+                  <li>Displays the resulting video for review</li>
+                  <li>Automatically releases camera and encoder resources when complete</li>
+                </ol>
+              </CardContent>
+            </Card>
           </BlurFade>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

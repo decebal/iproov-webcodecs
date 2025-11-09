@@ -7,6 +7,7 @@ import { createVideoEncoder, encodeFrames, createVideoBlob } from "@/lib/encoder
 interface UseIProovCaptureResult {
   state: CaptureState;
   videoUrl: string | null;
+  thumbnailUrl: string | null;
   startCapture: () => Promise<void>;
   stopCapture: () => void;
   currentFlashState: FlashState | null;
@@ -24,6 +25,7 @@ export function useIProovCapture(): UseIProovCaptureResult {
   });
 
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [currentFlashState, setCurrentFlashState] = useState<FlashState | null>(null);
 
   const streamRef = useRef<MediaStream | null>(null);
@@ -31,6 +33,7 @@ export function useIProovCapture(): UseIProovCaptureResult {
   const videoElementRef = useRef<HTMLVideoElement | null>(null);
   const chunksRef = useRef<EncodedVideoChunk[]>([]);
   const framesRef = useRef<VideoFrame[]>([]);
+  const shouldStopRef = useRef<boolean>(false);
 
   /**
    * Captures a frame from the video stream
@@ -57,7 +60,6 @@ export function useIProovCapture(): UseIProovCaptureResult {
 
       return frame;
     } catch (error) {
-      console.error("Failed to capture frame:", error);
       return null;
     }
   }, []);
@@ -67,11 +69,15 @@ export function useIProovCapture(): UseIProovCaptureResult {
    */
   const startCapture = useCallback(async () => {
     try {
-      setState((prev) => ({ ...prev, isCapturing: true, error: null }));
+      setState((prev) => ({ ...prev, isCapturing: true, error: null, currentFrame: 0, capturedFrames: 0 }));
 
-      // Reset state
+      // Reset all state including video URLs
+      setVideoUrl(null);
+      setThumbnailUrl(null);
+      setCurrentFlashState(null);
       chunksRef.current = [];
       framesRef.current = [];
+      shouldStopRef.current = false;
 
       // Request camera access
       const stream = await requestCameraAccess();
@@ -122,6 +128,11 @@ export function useIProovCapture(): UseIProovCaptureResult {
 
       // Capture frames according to pattern
       for (let i = 0; i < sequence.length; i++) {
+        // Check if we should stop
+        if (shouldStopRef.current) {
+          break;
+        }
+
         const { state: flashState } = sequence[i];
 
         // Update flash state
@@ -130,10 +141,37 @@ export function useIProovCapture(): UseIProovCaptureResult {
         // Wait until the correct time
         await new Promise((resolve) => setTimeout(resolve, 500));
 
+        // Check again after delay
+        if (shouldStopRef.current) {
+          break;
+        }
+
         // Capture frame
         const frame = captureFrame(flashState);
         if (frame) {
           framesRef.current.push(frame);
+
+          // Capture thumbnail from first frame
+          if (i === 0 && videoElementRef.current) {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = videoElementRef.current.videoWidth;
+              canvas.height = videoElementRef.current.videoHeight;
+              const ctx = canvas.getContext('2d');
+              if (ctx) {
+                ctx.drawImage(videoElementRef.current, 0, 0);
+                canvas.toBlob((blob) => {
+                  if (blob) {
+                    const url = URL.createObjectURL(blob);
+                    setThumbnailUrl(url);
+                  }
+                }, 'image/jpeg', 0.9);
+              }
+            } catch (error) {
+              // Thumbnail capture failed - not critical, continue
+            }
+          }
+
           setState((prev) => ({
             ...prev,
             currentFrame: i,
@@ -142,32 +180,49 @@ export function useIProovCapture(): UseIProovCaptureResult {
         }
       }
 
-      // Encode all captured frames
-      await encodeFrames(encoder, framesRef.current);
+      // Only encode and create video if we weren't stopped early
+      if (!shouldStopRef.current && framesRef.current.length > 0) {
+        try {
+          // Encode all captured frames
+          await encodeFrames(encoder, framesRef.current);
 
-      // Get video dimensions from first frame or use defaults
-      const width = videoElementRef.current?.videoWidth || 1920;
-      const height = videoElementRef.current?.videoHeight || 1080;
+          // Get video dimensions from first frame or use defaults
+          const width = videoElementRef.current?.videoWidth || 1920;
+          const height = videoElementRef.current?.videoHeight || 1080;
 
-      // Create video blob with proper WebM container
-      const blob = await createVideoBlob(chunksRef.current, width, height, 30);
-      const url = URL.createObjectURL(blob);
-      setVideoUrl(url);
+          // Create video blob with proper WebM container
+          const blob = await createVideoBlob(chunksRef.current, width, height, 2);
+          const url = URL.createObjectURL(blob);
+          setVideoUrl(url);
+        } catch (encodeError) {
+          setState((prev) => ({
+            ...prev,
+            error: encodeError instanceof Error ? encodeError : new Error("Failed to encode video"),
+          }));
+        }
+      }
 
-      // Cleanup
+      // Always update state after capture completes
       setState((prev) => ({ ...prev, isCapturing: false }));
       setCurrentFlashState(null);
 
-      // Stop camera
-      if (streamRef.current) {
-        stopMediaStream(streamRef.current);
-        streamRef.current = null;
-      }
+      // Only cleanup resources if not already stopped
+      if (!shouldStopRef.current) {
+        // Stop camera
+        if (streamRef.current) {
+          stopMediaStream(streamRef.current);
+          streamRef.current = null;
+        }
 
-      // Close encoder
-      if (encoderRef.current) {
-        encoderRef.current.close();
-        encoderRef.current = null;
+        // Close encoder
+        if (encoderRef.current && encoderRef.current.state !== 'closed') {
+          try {
+            encoderRef.current.close();
+          } catch (error) {
+            console.error('Error closing encoder in cleanup:', error);
+          }
+          encoderRef.current = null;
+        }
       }
     } catch (error) {
       setState((prev) => ({
@@ -182,21 +237,32 @@ export function useIProovCapture(): UseIProovCaptureResult {
    * Stops the capture sequence and cleans up resources
    */
   const stopCapture = useCallback(() => {
+    // Signal the capture loop to stop
+    shouldStopRef.current = true;
+
     // Stop camera
     if (streamRef.current) {
       stopMediaStream(streamRef.current);
       streamRef.current = null;
     }
 
-    // Close encoder
-    if (encoderRef.current) {
-      encoderRef.current.close();
+    // Close encoder safely
+    if (encoderRef.current && encoderRef.current.state !== 'closed') {
+      try {
+        encoderRef.current.close();
+      } catch (error) {
+        console.error('Error closing encoder:', error);
+      }
       encoderRef.current = null;
     }
 
     // Close any remaining frames
     for (const frame of framesRef.current) {
-      frame.close();
+      try {
+        frame.close();
+      } catch (error) {
+        console.error('Error closing frame:', error);
+      }
     }
     framesRef.current = [];
 
@@ -214,6 +280,7 @@ export function useIProovCapture(): UseIProovCaptureResult {
   return {
     state,
     videoUrl,
+    thumbnailUrl,
     startCapture,
     stopCapture,
     currentFlashState,

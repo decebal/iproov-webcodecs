@@ -63,8 +63,13 @@ export async function encodeFrames(encoder: VideoEncoder, frames: VideoFrame[]):
       frame.close();
     }
 
-    // Flush encoder to ensure all frames are processed
-    await encoder.flush();
+    // Flush encoder to ensure all frames are processed with timeout
+    const flushPromise = encoder.flush();
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Encoder flush timeout after 15s')), 15000)
+    );
+
+    await Promise.race([flushPromise, timeoutPromise]);
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -114,40 +119,3 @@ export async function createVideoBlob(
   return new Blob([arrayBuffer], { type: "video/webm; codecs=vp8" });
 }
 
-/**
- * Creates a WebM file with proper container format
- * Note: This is a simplified version. A full implementation would use
- * a proper WebM muxer library to create valid WebM files.
- */
-export function createWebMBlob(chunks: EncodedVideoChunk[], codec: string): Blob {
-  // For simplicity, we'll use the basic blob creation
-  // In production, you'd want to use a proper WebM muxer like webm-muxer
-  const buffers: Uint8Array[] = [];
-
-  for (const chunk of chunks) {
-    const buffer = new Uint8Array(chunk.byteLength);
-    chunk.copyTo(buffer);
-    buffers.push(buffer);
-  }
-
-  // Determine MIME type based on codec
-  const mimeType = codec.startsWith("vp") ? "video/webm" : "video/mp4";
-
-  return new Blob(buffers as BlobPart[], { type: mimeType });
-}
-
-/**
- * Gets default encoder configuration for iProov capture
- * @param width Video width
- * @param height Video height
- * @returns VideoEncoderConfig with sensible defaults
- */
-export function getDefaultEncoderConfig(width: number, height: number): VideoEncoderConfig {
-  return {
-    codec: DEFAULT_VIDEO_CONFIG.codec,
-    width,
-    height,
-    bitrate: DEFAULT_VIDEO_CONFIG.bitrate,
-    framerate: DEFAULT_VIDEO_CONFIG.framerate,
-  };
-}

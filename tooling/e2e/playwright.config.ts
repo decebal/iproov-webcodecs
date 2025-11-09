@@ -36,12 +36,15 @@ export default defineConfig({
       name: "chromium",
       use: {
         ...devices["Desktop Chrome"],
-        // Enable WebCodecs experimental features
+        permissions: ["camera"],
+        // Enable WebCodecs experimental features and fake media stream
         launchOptions: {
           args: [
             "--use-fake-ui-for-media-stream",
             "--use-fake-device-for-media-stream",
             "--enable-features=WebCodecs",
+            "--enable-blink-features=WebCodecs",
+            "--disable-blink-features=AutomationControlled",
           ],
         },
       },
