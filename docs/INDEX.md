@@ -1,6 +1,6 @@
 # iProov Web SDK Documentation Index
 
-**Last Updated**: 2025-11-08
+**Last Updated**: 2025-11-09
 **Project**: iProov Camera Capture with WebCodecs
 **Status**: ✅ Production Ready
 
@@ -43,14 +43,14 @@ docs/
 ## 🗂️ Current Documentation (Active)
 
 ### Quick Start
-- **[QUICK_START.md](../QUICK_START.md)** ⚡
+- **[QUICK_START.md](./QUICK_START.md)** ⚡
   - TL;DR setup (5 minutes)
   - Essential commands
   - Troubleshooting basics
   - **Status**: ✅ CURRENT
 
 ### Development Guide
-- **[DEVELOPMENT_README.md](../DEVELOPMENT_README.md)** 📖
+- **[DEVELOPMENT_README.md](./DEVELOPMENT_README.md)** 📖
   - Complete development guide
   - Feature implementation details
   - Testing strategies
@@ -58,44 +58,43 @@ docs/
   - **Status**: ✅ CURRENT
 
 ### Architecture
-- **[docs/architecture/WEBCODECS_DESIGN.md](./architecture/WEBCODECS_DESIGN.md)** 🏗️
+- **[architecture/WEBCODECS_DESIGN.md](./architecture/WEBCODECS_DESIGN.md)** 🏗️
   - WebCodecs API integration
   - Frame capture architecture
   - Component design
   - **Status**: ✅ CURRENT
 
-- **[docs/architecture/TDD_APPROACH.md](./architecture/TDD_APPROACH.md)** 🔴🟢🔄
+- **[architecture/TDD_APPROACH.md](./architecture/TDD_APPROACH.md)** 🔴🟢🔄
   - Test-Driven Development methodology
   - Red-Green-Refactor examples
   - Testing patterns
   - **Status**: ✅ CURRENT
 
-- **[docs/architecture/TRADEOFFS.md](./architecture/TRADEOFFS.md)** ⚖️
+- **[architecture/TRADEOFFS.md](./architecture/TRADEOFFS.md)** ⚖️
   - Technical decision rationale
   - Alternative approaches considered
   - Performance vs compatibility tradeoffs
   - Browser support strategy
   - **Status**: ✅ CURRENT
 
+- **[architecture/MONOREPO_ARCHITECTURE.md](./architecture/MONOREPO_ARCHITECTURE.md)** 🏗️
+  - Monorepo structure and organization
+  - Package dependencies
+  - Build system
+  - **Status**: ✅ CURRENT
+
 ### Testing
-- **[TEST_SUMMARY.md](../TEST_SUMMARY.md)** 🧪
+- **[TEST_SUMMARY.md](./TEST_SUMMARY.md)** 🧪
   - 39 unit tests documentation
   - E2E test configuration
   - Mock strategies
   - Coverage summary
   - **Status**: ✅ CURRENT
 
-- **[docs/guides/TESTING_GUIDE.md](./guides/TESTING_GUIDE.md)** 🧪
-  - How to write tests
-  - Running test suites
-  - Debugging test failures
-  - **Status**: ✅ CURRENT
-
-### Operations
-- **[docs/operations/DEPLOYMENT.md](./operations/DEPLOYMENT.md)** 🚀
-  - Build process
-  - Production deployment
-  - Environment configuration
+### Current Work
+- **[current/2025-11-09_MIGRATION_NOTES.md](./current/2025-11-09_MIGRATION_NOTES.md)** 📝
+  - Mediabunny migration notes
+  - WebM muxer replacement
   - **Status**: ✅ CURRENT
 
 ---
@@ -179,17 +178,61 @@ docs/
 Historical documentation is kept in `/docs/archive/` with timestamps:
 
 ### 2025-11-08
-- **[2025-11-08_INITIAL_ARCHITECTURE.md](./archive/2025-11-08_INITIAL_ARCHITECTURE.md)**
+- **[2025-11-08_CODEBASE_ARCHITECTURE.md](./archive/2025-11-08_CODEBASE_ARCHITECTURE.md)**
   - Original architecture overview (32 KB)
   - **Status**: 🔄 SUPERSEDED by [WEBCODECS_DESIGN.md](./architecture/WEBCODECS_DESIGN.md)
 
-- **[2025-11-08_IMPLEMENTATION_PLAN.md](./archive/2025-11-08_IMPLEMENTATION_PLAN.md)**
+- **[2025-11-08_IMPLEMENTATION_CHECKLIST.md](./archive/2025-11-08_IMPLEMENTATION_CHECKLIST.md)**
   - Initial implementation checklist (12.7 KB)
-  - **Status**: ✅ COMPLETED - See [PROJECT_COMPLETE.md](../PROJECT_COMPLETE.md)
+  - **Status**: 🏁 COMPLETED
 
 - **[2025-11-08_PROJECT_OVERVIEW.md](./archive/2025-11-08_PROJECT_OVERVIEW.md)**
   - Initial project overview (15 KB)
-  - **Status**: 🔄 SUPERSEDED by [DEVELOPMENT_README.md](../DEVELOPMENT_README.md)
+  - **Status**: 🔄 SUPERSEDED by [DEVELOPMENT_README.md](./DEVELOPMENT_README.md)
+
+- **[2025-11-08_OLD_README.md](./archive/2025-11-08_OLD_README.md)**
+  - Original README (6.9 KB)
+  - **Status**: 🔄 SUPERSEDED by [README.md](./README.md)
+
+- **[2025-11-08_PROJECT_COMPLETE.md](./archive/2025-11-08_PROJECT_COMPLETE.md)**
+  - Project completion summary (13.7 KB)
+  - **Status**: 🏁 COMPLETED
+
+- **[2025-11-08_REQUIREMENTS_CHECKLIST.md](./archive/2025-11-08_REQUIREMENTS_CHECKLIST.md)**
+  - Requirements verification (9.5 KB)
+  - **Status**: 🏁 COMPLETED
+
+- **[2025-11-08_FINAL_STATUS.md](./archive/2025-11-08_FINAL_STATUS.md)**
+  - Final status report (14.3 KB)
+  - **Status**: 🏁 COMPLETED
+
+- **[2025-11-08_FINAL_SUMMARY.md](./archive/2025-11-08_FINAL_SUMMARY.md)**
+  - Final project summary (6.3 KB)
+  - **Status**: 🏁 COMPLETED
+
+- **[2025-11-08_DOCUMENTATION_SUMMARY.md](./archive/2025-11-08_DOCUMENTATION_SUMMARY.md)**
+  - Documentation organization (12.8 KB)
+  - **Status**: 🔄 SUPERSEDED by this INDEX.md
+
+- **[2025-11-08_E2E_TEST_STATUS.md](./archive/2025-11-08_E2E_TEST_STATUS.md)**
+  - E2E test status report (7.1 KB)
+  - **Status**: 🏁 COMPLETED
+
+- **[2025-11-08_RESTRUCTURE_SUMMARY.md](./archive/2025-11-08_RESTRUCTURE_SUMMARY.md)**
+  - Monorepo restructure summary (8.9 KB)
+  - **Status**: 🔄 SUPERSEDED by [MONOREPO_ARCHITECTURE.md](./architecture/MONOREPO_ARCHITECTURE.md)
+
+- **[2025-11-08_UPDATE_PART1.md](./archive/2025-11-08_UPDATE_PART1.md)**
+  - Development update part 1 (10.6 KB)
+  - **Status**: 🏁 COMPLETED
+
+- **[2025-11-08_UPDATE_PART2.md](./archive/2025-11-08_UPDATE_PART2.md)**
+  - Development update part 2 (12.8 KB)
+  - **Status**: 🏁 COMPLETED
+
+- **[2025-11-08_UPDATE_PART3.md](./archive/2025-11-08_UPDATE_PART3.md)**
+  - Development update part 3 (11.8 KB)
+  - **Status**: 🏁 COMPLETED
 
 ---
 
@@ -386,7 +429,7 @@ bun run dev         # Open https://localhost:3000
 
 ---
 
-**Navigation**: [Home](../README.md) | [Quick Start](../QUICK_START.md) | [Architecture](./architecture/) | [Guides](./guides/) | [Archive](./archive/)
+**Navigation**: [Home](./README.md) | [Quick Start](./QUICK_START.md) | [Architecture](./architecture/) | [Guides](./guides/) | [Archive](./archive/)
 
-**Last Updated**: 2025-11-08
+**Last Updated**: 2025-11-09
 **Project Status**: ✅ Production Ready

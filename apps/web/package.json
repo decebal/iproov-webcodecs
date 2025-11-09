@@ -15,10 +15,10 @@
   "dependencies": {
     "@iproov/shared": "workspace:*",
     "@iproov/ui": "workspace:*",
+    "mediabunny": "^1.24.4",
     "next": "^14.2.0",
     "react": "^18.3.0",
-    "react-dom": "^18.3.0",
-    "webm-muxer": "^5.1.4"
+    "react-dom": "^18.3.0"
   },
   "devDependencies": {
     "@iproov/typescript-config": "workspace:*",

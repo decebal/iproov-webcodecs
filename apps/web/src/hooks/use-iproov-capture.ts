@@ -34,6 +34,7 @@ export function useIProovCapture(): UseIProovCaptureResult {
   const chunksRef = useRef<EncodedVideoChunk[]>([]);
   const framesRef = useRef<VideoFrame[]>([]);
   const shouldStopRef = useRef<boolean>(false);
+  const recordingStartTimeRef = useRef<number>(0);
 
   /**
    * Captures a frame from the video stream
@@ -53,9 +54,11 @@ export function useIProovCapture(): UseIProovCaptureResult {
 
       ctx.drawImage(video, 0, 0);
 
-      // Create VideoFrame from canvas
+      // Create VideoFrame from canvas with relative timestamp from recording start
+      const relativeTimestamp = (performance.now() - recordingStartTimeRef.current) * 1000; // Convert to microseconds
       const frame = new VideoFrame(canvas, {
-        timestamp: performance.now() * 1000, // Convert to microseconds
+        timestamp: relativeTimestamp,
+        duration: 500000, // 500ms in microseconds - each frame displays for 500ms
       });
 
       return frame;
@@ -132,6 +135,9 @@ export function useIProovCapture(): UseIProovCaptureResult {
       const pattern = createFlashPattern();
       const sequence = generateFlashSequence(pattern);
 
+      // Reset recording start time right before capturing first frame
+      recordingStartTimeRef.current = performance.now();
+
       // Capture frames according to pattern
       for (let i = 0; i < sequence.length; i++) {
         // Check if we should stop
@@ -144,16 +150,17 @@ export function useIProovCapture(): UseIProovCaptureResult {
         // Update flash state
         setCurrentFlashState(flashState);
 
-        // Wait until the correct time
-        await new Promise((resolve) => setTimeout(resolve, 500));
+        // Capture frame FIRST at the correct timestamp
+        const frame = captureFrame(flashState);
 
-        // Check again after delay
+        // Check if we should stop after capture
         if (shouldStopRef.current) {
+          if (frame) frame.close();
           break;
         }
 
-        // Capture frame
-        const frame = captureFrame(flashState);
+        // Wait until next frame (capture happens at 0, 500ms, 1000ms, etc.)
+        await new Promise((resolve) => setTimeout(resolve, 500));
         if (frame) {
           framesRef.current.push(frame);
 

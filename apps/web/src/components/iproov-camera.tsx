@@ -48,6 +48,11 @@ export function IProovCamera() {
 
   return (
     <div className={`min-h-screen transition-colors duration-100 relative ${backgroundColor}`}>
+      {videoUrl && (
+        <Confetti
+          className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full pointer-events-none z-50"
+        />
+      )}
       <Particles
         className="absolute inset-0"
         quantity={50}
@@ -83,16 +88,13 @@ export function IProovCamera() {
                   >
                     <span className="text-white font-semibold text-lg">Status:</span>
                     {videoUrl ? (
-                      <>
-                        <Confetti />
-                        <Badge
-                          variant="success"
-                          className="text-base px-4 py-2"
-                          data-testid="status-badge"
-                        >
-                          ✓ Complete
-                        </Badge>
-                      </>
+                      <Badge
+                        variant="success"
+                        className="text-base px-4 py-2"
+                        data-testid="status-badge"
+                      >
+                        ✓ Complete
+                      </Badge>
                     ) : (
                       <Badge
                         variant={state.isCapturing ? "default" : "secondary"}
@@ -193,7 +195,6 @@ export function IProovCamera() {
                   <video
                     src={videoUrl}
                     controls
-                    autoPlay
                     loop
                     muted
                     className="w-full rounded-lg"

@@ -179,4 +179,51 @@ test.describe("iProov Camera Capture", () => {
     const flashState = page.getByText(/Black|White/i);
     await expect(flashState).toBeVisible();
   });
+
+  test("should reset video timestamps between recordings", async ({ page }) => {
+    await page.goto("/");
+
+    const startButton = page.getByRole("button", { name: /Start Capture/i });
+
+    if (!(await startButton.isVisible())) {
+      test.skip();
+    }
+
+    // First recording
+    await startButton.click();
+    await page.waitForTimeout(12000);
+
+    // Get first video element
+    const firstVideo = page.getByTestId("captured-video");
+    await expect(firstVideo).toBeVisible();
+
+    // Check first video duration - MUST be exactly 10 seconds (±0.1s tolerance)
+    const firstDuration = await firstVideo.evaluate((video: HTMLVideoElement) => video.duration);
+    expect(firstDuration).toBeGreaterThanOrEqual(9.9);
+    expect(firstDuration).toBeLessThanOrEqual(10.1);
+
+    // Verify first video starts at 0:00
+    const firstCurrentTime = await firstVideo.evaluate((video: HTMLVideoElement) => video.currentTime);
+    expect(firstCurrentTime).toBeLessThan(0.5); // Should be at or near 0
+
+    // Wait a moment
+    await page.waitForTimeout(2000);
+
+    // Second recording
+    await startButton.click();
+    await page.waitForTimeout(12000);
+
+    // Get second video element
+    const secondVideo = page.getByTestId("captured-video");
+    await expect(secondVideo).toBeVisible();
+
+    // Check second video duration - MUST ALSO be exactly 10 seconds (±0.1s tolerance)
+    const secondDuration = await secondVideo.evaluate((video: HTMLVideoElement) => video.duration);
+    expect(secondDuration).toBeGreaterThanOrEqual(9.9);
+    expect(secondDuration).toBeLessThanOrEqual(10.1);
+
+    // Verify the second video ALSO starts at 0:00 (NOT continuing from first video)
+    const secondCurrentTime = await secondVideo.evaluate((video: HTMLVideoElement) => video.currentTime);
+    expect(secondCurrentTime).toBeLessThan(0.5); // Should be at or near 0
+  });
 });

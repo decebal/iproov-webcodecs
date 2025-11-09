@@ -78,7 +78,7 @@ export async function encodeFrames(encoder: VideoEncoder, frames: VideoFrame[]):
 }
 
 /**
- * Creates a video blob from encoded chunks using WebM muxer
+ * Creates a video blob from encoded chunks using Mediabunny
  * @param chunks Array of EncodedVideoChunk objects
  * @param width Video width
  * @param height Video height
@@ -91,29 +91,72 @@ export async function createVideoBlob(
   height: number,
   framerate = 30
 ): Promise<Blob> {
-  const { Muxer, ArrayBufferTarget } = await import("webm-muxer");
+  const { Output, BufferTarget, WebMOutputFormat, EncodedVideoPacketSource } = await import("mediabunny");
 
-  const target = new ArrayBufferTarget();
-  const muxer = new Muxer({
+  // Create buffer target for output
+  const target = new BufferTarget();
+
+  // Create WebM output format
+  const format = new WebMOutputFormat();
+
+  // Create video source for VP8 encoded packets
+  const videoSource = new EncodedVideoPacketSource("vp8");
+
+  // Create output with format and target
+  const output = new Output({
+    format,
     target,
-    video: {
-      codec: "V_VP8",
-      width,
-      height,
-      frameRate: framerate,
-    },
-    firstTimestampBehavior: "offset", // Offset timestamps so first chunk starts at 0
   });
 
-  // Add all encoded chunks to the muxer
-  // webm-muxer expects the actual EncodedVideoChunk object
+  // Add video track with metadata
+  output.addVideoTrack(videoSource, {
+    frameRate: framerate,
+  });
+
+  // Start the output
+  await output.start();
+
+  // Add all encoded chunks as packets
+  const { EncodedPacket } = await import("mediabunny");
+
   for (let i = 0; i < chunks.length; i++) {
     const chunk = chunks[i];
-    muxer.addVideoChunk(chunk);
+    const data = new Uint8Array(chunk.byteLength);
+    chunk.copyTo(data);
+
+    // Convert timestamps from microseconds to seconds
+    const timestampSeconds = chunk.timestamp / 1_000_000;
+    const durationSeconds = (chunk.duration ?? 0) / 1_000_000;
+
+    const packet = new EncodedPacket(
+      data,
+      chunk.type as "key" | "delta",
+      timestampSeconds,
+      durationSeconds
+    );
+
+    // For the first packet, we need to provide decoder config metadata
+    if (i === 0) {
+      await videoSource.add(packet, {
+        decoderConfig: {
+          codec: "vp8",
+          codedWidth: width,
+          codedHeight: height,
+        },
+      });
+    } else {
+      await videoSource.add(packet);
+    }
   }
 
-  muxer.finalize();
+  // Finalize the output
+  await output.finalize();
 
+  // Get the buffer and create blob
   const arrayBuffer = target.buffer;
+  if (!arrayBuffer) {
+    throw new Error("Failed to create WebM buffer");
+  }
+
   return new Blob([arrayBuffer], { type: "video/webm; codecs=vp8" });
 }
